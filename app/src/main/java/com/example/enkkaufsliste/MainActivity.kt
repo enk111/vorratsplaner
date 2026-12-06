@@ -6,7 +6,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 class MainActivity : ComponentActivity() {
     private val viewModel: ItemViewModel by viewModels()
@@ -14,16 +17,18 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            val list by viewModel.currentList.collectAsState()
+            val primary = paletteColor(list?.color ?: 0)
             MaterialTheme(
                 colorScheme = lightColorScheme(
-                    primary = Color(0xFF1F6F4A),
+                    primary = primary,
                     onPrimary = Color.White,
                     background = Color(0xFFEEF2EF),
                     onBackground = Color(0xFF18201B),
                     surface = Color.White,
                     onSurface = Color(0xFF18201B),
                     onSurfaceVariant = Color(0xFF68746C),
-                    secondaryContainer = Color(0xFFE3EFE8),
+                    secondaryContainer = lerp(Color.White, primary, 0.16f),
                     onSecondaryContainer = Color(0xFF18201B),
                     outlineVariant = Color(0xFFDDE4DF)
                 )

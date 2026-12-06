@@ -1,5 +1,6 @@
 package com.example.enkkaufsliste
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -14,54 +15,100 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.enkkaufsliste.data.ShoppingItem
-import androidx.compose.ui.text.style.TextOverflow
+import kotlinx.coroutines.launch
+
+private enum class Overlay { NONE, NEW, EDIT, JOIN, LEAVE, ABOUT }
 
 @Composable
 fun ShoppingScreen(vm: ItemViewModel) {
+    var showHelp by remember { mutableStateOf(false) }
+    if (showHelp) {
+        HelpScreen(onBack = { showHelp = false })
+    } else {
+        ListScreen(vm, onHelp = { showHelp = true })
+    }
+}
+
+@Composable
+private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
     val items by vm.items.collectAsState()
+    val lists by vm.lists.collectAsState()
+    val current by vm.currentList.collectAsState()
+    val counts by vm.openCounts.collectAsState()
+    val alexaId by vm.alexaListId.collectAsState()
     val suggestions by vm.suggestions.collectAsState()
-    val connected by vm.connected.collectAsState()
     val online by vm.online.collectAsState()
     val pin by vm.pin.collectAsState()
+    val alexaPin by vm.alexaPin.collectAsState()
     val error by vm.error.collectAsState()
-    var showConnect by remember { mutableStateOf(false) }
+
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    var overlay by remember { mutableStateOf(Overlay.NONE) }
+    var menuOpen by remember { mutableStateOf(false) }
     var qty by remember { mutableStateOf("1") }
     var name by remember { mutableStateOf("") }
+
     val open = items.filter { !it.checked }
     val done = items.filter { it.checked }
+    val shared = current?.remoteId != null
+    val ctx = LocalContext.current
+
+    LaunchedEffect(error) {
+        val e = error
+        if (e != null && overlay != Overlay.JOIN) {
+            Toast.makeText(ctx, e, Toast.LENGTH_SHORT).show()
+            vm.clearError()
+        }
+    }
 
     val submit = {
         if (name.isNotBlank()) {
@@ -71,162 +118,358 @@ fun ShoppingScreen(vm: ItemViewModel) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(Modifier.fillMaxSize().imePadding()) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.primary)
-                    .statusBarsPadding()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
+    val closeDrawer = { scope.launch { drawerState.close() } }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.primary)
+                            .statusBarsPadding()
+                            .padding(20.dp)
+                    ) {
+                        Text(
+                            "Enk Vorratsplaner",
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Text(
-                        "Enk Vorratsplaner",
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        when {
-                            !connected -> "Nur lokal"
-                            online -> "Synchronisiert"
-                            else -> "Offline"
-                        },
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        "Meine Listen",
+                        modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 6.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                TextButton(onClick = { if (connected) vm.showPin() else showConnect = true }) {
-                    Text(
-                        if (connected) "Teilen" else "Verbinden",
-                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.SemiBold
                     )
+                    lists.forEach { l ->
+                        NavigationDrawerItem(
+                            label = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(paletteColor(l.color))
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(
+                                        l.name,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        (counts[l.id] ?: 0).toString(),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    if (l.id == alexaId) {
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            "Alexa",
+                                            fontSize = 12.sp,
+                                            color = Color.White,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50))
+                                                .background(paletteColor(l.color))
+                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            },
+                            selected = l.id == current?.id,
+                            onClick = {
+                                vm.selectList(l.id)
+                                closeDrawer()
+                            },
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    NavigationDrawerItem(
+                        label = { Text("+  Neue Liste") },
+                        selected = false,
+                        onClick = {
+                            overlay = Overlay.NEW
+                            closeDrawer()
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("⇄  Mit PIN beitreten") },
+                        selected = false,
+                        onClick = {
+                            overlay = Overlay.JOIN
+                            closeDrawer()
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    NavigationDrawerItem(
+                        label = { Text("?  Hilfe") },
+                        selected = false,
+                        onClick = {
+                            closeDrawer()
+                            onHelp()
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("i  Über die App") },
+                        selected = false,
+                        onClick = {
+                            overlay = Overlay.ABOUT
+                            closeDrawer()
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                    Spacer(Modifier.size(16.dp))
                 }
             }
-
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(12.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = qty,
-                        onValueChange = { qty = it },
-                        modifier = Modifier.width(88.dp),
-                        singleLine = true,
-                        placeholder = { Text("Menge", maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = {
-                            name = it
-                            vm.updateSuggestions(it)
-                        },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        placeholder = { Text("Produkt", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(onDone = { submit() })
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Button(onClick = { submit() }) { Text("+", fontSize = 20.sp) }
-                }
-                if (suggestions.isNotEmpty()) {
-                    Row(
-                        Modifier
-                            .padding(top = 8.dp)
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        suggestions.forEach { s ->
-                            Text(
-                                s,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                                    .clickable {
-                                        name = s
-                                        vm.updateSuggestions(s)
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+        }
+    ) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Column(Modifier.fillMaxSize().imePadding()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.primary)
+                        .statusBarsPadding()
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = { scope.launch { drawerState.open() } }) {
+                        Text("☰", color = MaterialTheme.colorScheme.onPrimary, fontSize = 24.sp)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            current?.name ?: "Enk Vorratsplaner",
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            when {
+                                !shared -> "Nur lokal"
+                                online -> "Synchronisiert"
+                                else -> "Offline"
+                            },
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    TextButton(onClick = { vm.showPin() }, enabled = current != null) {
+                        Text(
+                            if (shared) "Teilen" else "Verbinden",
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    Box {
+                        TextButton(onClick = { menuOpen = true }, enabled = current != null) {
+                            Text("⋮", color = MaterialTheme.colorScheme.onPrimary, fontSize = 22.sp)
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Name und Farbe …") },
+                                onClick = {
+                                    menuOpen = false
+                                    overlay = Overlay.EDIT
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Alexa verbinden …") },
+                                onClick = {
+                                    menuOpen = false
+                                    vm.showAlexaPin()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        if (shared) "Liste verlassen" else "Liste löschen",
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    overlay = Overlay.LEAVE
+                                }
                             )
                         }
                     }
                 }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            LazyColumn(
-                Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 96.dp)
-            ) {
-                if (items.isEmpty()) {
-                    item {
-                        Text(
-                            "Die Liste ist leer. Trage oben dein erstes Produkt ein.",
-                            modifier = Modifier.fillMaxWidth().padding(48.dp),
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = qty,
+                            onValueChange = { qty = it },
+                            modifier = Modifier.width(88.dp),
+                            singleLine = true,
+                            placeholder = { Text("Menge", maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         )
+                        Spacer(Modifier.width(8.dp))
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = {
+                                name = it
+                                vm.updateSuggestions(it)
+                            },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            placeholder = { Text("Produkt", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Sentences,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(onDone = { submit() })
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { submit() }, enabled = current != null) {
+                            Text("+", fontSize = 20.sp)
+                        }
+                    }
+                    if (suggestions.isNotEmpty()) {
+                        Row(
+                            Modifier
+                                .padding(top = 8.dp)
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            suggestions.forEach { s ->
+                                Text(
+                                    s,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                                        .clickable {
+                                            name = s
+                                            vm.updateSuggestions(s)
+                                        }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
+                        }
                     }
                 }
-                items(open, key = { it.id }) { ItemRow(it, vm) }
-                if (done.isNotEmpty()) {
-                    item {
-                        Text(
-                            "Erledigt",
-                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp
-                        )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                LazyColumn(
+                    Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 96.dp)
+                ) {
+                    if (items.isEmpty()) {
+                        item {
+                            Text(
+                                "Die Liste ist leer. Trage oben dein erstes Produkt ein.",
+                                modifier = Modifier.fillMaxWidth().padding(48.dp),
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
-                    items(done, key = { it.id }) { ItemRow(it, vm) }
+                    items(open, key = { it.id }) { ItemRow(it, vm) }
+                    if (done.isNotEmpty()) {
+                        item {
+                            Text(
+                                "Erledigt",
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp
+                            )
+                        }
+                        items(done, key = { it.id }) { ItemRow(it, vm) }
+                    }
                 }
             }
-        }
 
-        if (done.isNotEmpty()) {
-            Button(
-                onClick = { vm.clearChecked() },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(16.dp)
-            ) {
-                Text("Abgehakte entfernen (${done.size})")
+            if (done.isNotEmpty()) {
+                Button(
+                    onClick = { vm.clearChecked() },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(16.dp)
+                ) {
+                    Text("Abgehakte entfernen (${done.size})")
+                }
             }
         }
     }
 
-    if (showConnect && !connected) {
-        ConnectDialog(
+    when (overlay) {
+        Overlay.NEW -> ListDialog(
+            title = "Neue Liste",
+            initialName = "",
+            initialColor = 0,
+            onSave = { n, c ->
+                vm.createList(n, c)
+                overlay = Overlay.NONE
+            },
+            onDismiss = { overlay = Overlay.NONE }
+        )
+        Overlay.EDIT -> current?.let { c ->
+            ListDialog(
+                title = "Name und Farbe",
+                initialName = c.name,
+                initialColor = c.color,
+                onSave = { n, col ->
+                    vm.updateCurrentList(n, col)
+                    overlay = Overlay.NONE
+                },
+                onDismiss = { overlay = Overlay.NONE }
+            )
+        }
+        Overlay.JOIN -> JoinDialog(
             error = error,
-            onCreate = { vm.createList() },
-            onJoin = { vm.joinWithPin(it) },
+            onJoin = { p -> vm.joinWithPin(p) { overlay = Overlay.NONE } },
             onDismiss = {
-                showConnect = false
+                overlay = Overlay.NONE
                 vm.clearError()
             }
         )
+        Overlay.LEAVE -> LeaveDialog(
+            shared = shared,
+            onConfirm = {
+                vm.leaveCurrentList()
+                overlay = Overlay.NONE
+            },
+            onDismiss = { overlay = Overlay.NONE }
+        )
+        Overlay.ABOUT -> AboutDialog(onDismiss = { overlay = Overlay.NONE })
+        Overlay.NONE -> {}
     }
-    pin?.let { PinDialog(pin = it, onLeave = { vm.leaveList() }, onDismiss = { vm.dismissPin() }) }
+    pin?.let { p ->
+        PinDialog(listName = current?.name ?: "", pin = p, onDismiss = { vm.dismissPin() })
+    }
+    alexaPin?.let { p ->
+        AlexaDialog(
+            listName = current?.name ?: "",
+            pin = p,
+            onConfirm = { vm.confirmAlexa() },
+            onDismiss = { vm.dismissAlexa() }
+        )
+    }
 }
 
 @Composable
