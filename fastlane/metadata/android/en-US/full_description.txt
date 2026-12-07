@@ -1,0 +1,15 @@
+Simple shared shopping lists for two or more people.
+
+Features:
+• Several lists, each with its own name and optional color
+• Add items with a quantity, edit them, check them off and delete them
+• Remove all checked items with one tap
+• Simple suggestions from earlier entries while typing
+• Works offline, changes are synced automatically later
+• Share a list with a six digit PIN, no account and no login needed
+• Optional: add products by voice with the Alexa skill "Vorratsplaner" (German)
+
+Privacy and server:
+To sync between several devices the app sends the items, name and color of a shared list to a server run by the developer (Cloudflare Workers with a D1 database). No names, email addresses or location data are requested. A list is stored under a randomly generated identifier. A list that is not shared stays local on the device.
+
+The app contains no ads, no tracking and no Google services.

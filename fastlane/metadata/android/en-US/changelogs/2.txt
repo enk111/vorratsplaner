@@ -1,0 +1,1 @@
+Items can now be edited by tapping them. The title and the input field stay on one line with large system fonts.

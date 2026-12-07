@@ -1,0 +1,1 @@
+First version: shopping list with offline use, syncing between devices via PIN and Alexa support.
