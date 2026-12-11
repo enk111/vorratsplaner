@@ -1,0 +1,1 @@
+The app is now available in English and German and follows the system language.

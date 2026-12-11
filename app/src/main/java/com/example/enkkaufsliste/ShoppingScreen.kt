@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -133,14 +134,14 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                             .padding(20.dp)
                     ) {
                         Text(
-                            "Enk Vorratsplaner",
+                            stringResource(R.string.app_name),
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Text(
-                        "Meine Listen",
+                        stringResource(R.string.my_lists),
                         modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 6.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
@@ -170,7 +171,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                                     if (l.id == alexaId) {
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            "Alexa",
+                                            stringResource(R.string.alexa_badge),
                                             fontSize = 12.sp,
                                             color = Color.White,
                                             modifier = Modifier
@@ -191,7 +192,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     NavigationDrawerItem(
-                        label = { Text("+  Neue Liste") },
+                        label = { Text(stringResource(R.string.menu_new_list)) },
                         selected = false,
                         onClick = {
                             overlay = Overlay.NEW
@@ -200,7 +201,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
                     NavigationDrawerItem(
-                        label = { Text("⇄  Mit PIN beitreten") },
+                        label = { Text(stringResource(R.string.menu_join)) },
                         selected = false,
                         onClick = {
                             overlay = Overlay.JOIN
@@ -210,7 +211,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                     )
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     NavigationDrawerItem(
-                        label = { Text("?  Hilfe") },
+                        label = { Text(stringResource(R.string.menu_help)) },
                         selected = false,
                         onClick = {
                             closeDrawer()
@@ -219,7 +220,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
                     NavigationDrawerItem(
-                        label = { Text("i  Über die App") },
+                        label = { Text(stringResource(R.string.menu_about)) },
                         selected = false,
                         onClick = {
                             overlay = Overlay.ABOUT
@@ -247,7 +248,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(
-                            current?.name ?: "Enk Vorratsplaner",
+                            current?.name ?: stringResource(R.string.app_name),
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
@@ -257,9 +258,9 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                         )
                         Text(
                             when {
-                                !shared -> "Nur lokal"
-                                online -> "Synchronisiert"
-                                else -> "Offline"
+                                !shared -> stringResource(R.string.status_local)
+                                online -> stringResource(R.string.status_synced)
+                                else -> stringResource(R.string.status_offline)
                             },
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 13.sp,
@@ -270,7 +271,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                     }
                     TextButton(onClick = { vm.showPin() }, enabled = current != null) {
                         Text(
-                            if (shared) "Teilen" else "Verbinden",
+                            stringResource(if (shared) R.string.btn_share else R.string.btn_connect),
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -283,14 +284,14 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("Name und Farbe …") },
+                                text = { Text(stringResource(R.string.menu_edit_list)) },
                                 onClick = {
                                     menuOpen = false
                                     overlay = Overlay.EDIT
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Alexa verbinden …") },
+                                text = { Text(stringResource(R.string.menu_alexa)) },
                                 onClick = {
                                     menuOpen = false
                                     vm.showAlexaPin()
@@ -299,7 +300,9 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        if (shared) "Liste verlassen" else "Liste löschen",
+                                        stringResource(
+                                            if (shared) R.string.menu_leave else R.string.menu_delete
+                                        ),
                                         color = MaterialTheme.colorScheme.error
                                     )
                                 },
@@ -324,7 +327,13 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                             onValueChange = { qty = it },
                             modifier = Modifier.width(88.dp),
                             singleLine = true,
-                            placeholder = { Text("Menge", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            placeholder = {
+                                Text(
+                                    stringResource(R.string.hint_qty),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                         Spacer(Modifier.width(8.dp))
                         OutlinedTextField(
@@ -335,7 +344,13 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                             },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
-                            placeholder = { Text("Produkt", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            placeholder = {
+                                Text(
+                                    stringResource(R.string.hint_product),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
                             keyboardOptions = KeyboardOptions(
                                 capitalization = KeyboardCapitalization.Sentences,
                                 imeAction = ImeAction.Done
@@ -380,7 +395,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                     if (items.isEmpty()) {
                         item {
                             Text(
-                                "Die Liste ist leer. Trage oben dein erstes Produkt ein.",
+                                stringResource(R.string.empty_list),
                                 modifier = Modifier.fillMaxWidth().padding(48.dp),
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -391,7 +406,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                     if (done.isNotEmpty()) {
                         item {
                             Text(
-                                "Erledigt",
+                                stringResource(R.string.done_header),
                                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.SemiBold,
@@ -411,7 +426,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
                         .navigationBarsPadding()
                         .padding(16.dp)
                 ) {
-                    Text("Abgehakte entfernen (${done.size})")
+                    Text(stringResource(R.string.clear_checked, done.size))
                 }
             }
         }
@@ -419,7 +434,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
 
     when (overlay) {
         Overlay.NEW -> ListDialog(
-            title = "Neue Liste",
+            title = stringResource(R.string.dialog_new_list),
             initialName = "",
             initialColor = 0,
             onSave = { n, c ->
@@ -430,7 +445,7 @@ private fun ListScreen(vm: ItemViewModel, onHelp: () -> Unit) {
         )
         Overlay.EDIT -> current?.let { c ->
             ListDialog(
-                title = "Name und Farbe",
+                title = stringResource(R.string.dialog_edit_list),
                 initialName = c.name,
                 initialColor = c.color,
                 onSave = { n, col ->

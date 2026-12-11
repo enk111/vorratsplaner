@@ -27,6 +27,8 @@ class ItemViewModel(app: Application) : AndroidViewModel(app) {
     private val dao = AppDatabase.get(app).itemDao()
     private val repo = SyncRepository(app)
 
+    private fun str(id: Int): String = getApplication<Application>().getString(id)
+
     val ready = MutableStateFlow(false)
     val currentListId = MutableStateFlow<String?>(repo.currentListId)
     val alexaListId = MutableStateFlow<String?>(repo.alexaListId)
@@ -171,7 +173,7 @@ class ItemViewModel(app: Application) : AndroidViewModel(app) {
     fun joinWithPin(input: String, onDone: () -> Unit) {
         val p = input.filter { it.isDigit() }
         if (p.length != 6) {
-            error.value = "Bitte 6 Ziffern eingeben"
+            error.value = str(R.string.error_pin_digits)
             return
         }
         viewModelScope.launch {
@@ -183,9 +185,9 @@ class ItemViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ApiException) {
-                error.value = if (e.code == 404) "PIN ungültig oder abgelaufen" else "Keine Verbindung zum Server"
+                error.value = if (e.code == 404) str(R.string.error_pin_invalid) else str(R.string.error_network)
             } catch (e: Exception) {
-                error.value = "Keine Verbindung zum Server"
+                error.value = str(R.string.error_network)
             }
         }
     }
@@ -199,7 +201,7 @@ class ItemViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error.value = "Keine Verbindung zum Server"
+                error.value = str(R.string.error_network)
             }
         }
     }
@@ -217,7 +219,7 @@ class ItemViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error.value = "Keine Verbindung zum Server"
+                error.value = str(R.string.error_network)
             }
         }
     }

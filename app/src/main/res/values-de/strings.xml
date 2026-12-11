@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">Enk Vorratsplaner</string>
+
+    <!-- Menü und Kopfzeile -->
+    <string name="my_lists">Meine Listen</string>
+    <string name="alexa_badge">Alexa</string>
+    <string name="menu_new_list">+  Neue Liste</string>
+    <string name="menu_join">⇄  Mit PIN beitreten</string>
+    <string name="menu_help">\?  Hilfe</string>
+    <string name="menu_about">i  Über die App</string>
+    <string name="status_local">Nur lokal</string>
+    <string name="status_synced">Synchronisiert</string>
+    <string name="status_offline">Offline</string>
+    <string name="btn_share">Teilen</string>
+    <string name="btn_connect">Verbinden</string>
+    <string name="menu_edit_list">Name und Farbe …</string>
+    <string name="menu_alexa">Alexa verbinden …</string>
+    <string name="menu_leave">Liste verlassen</string>
+    <string name="menu_delete">Liste löschen</string>
+
+    <!-- Listenansicht -->
+    <string name="hint_qty">Menge</string>
+    <string name="hint_product">Produkt</string>
+    <string name="empty_list">Die Liste ist leer. Trage oben dein erstes Produkt ein.</string>
+    <string name="done_header">Erledigt</string>
+    <string name="clear_checked">Abgehakte entfernen (%1$d)</string>
+
+    <!-- Dialoge -->
+    <string name="dialog_new_list">Neue Liste</string>
+    <string name="dialog_edit_list">Name und Farbe</string>
+    <string name="label_name">Name</string>
+    <string name="label_color">Farbe</string>
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="done">Fertig</string>
+    <string name="close">Schließen</string>
+    <string name="join_title">Mit PIN beitreten</string>
+    <string name="join_hint">Gib den PIN ein, den die andere Person unter „Teilen“ sieht.</string>
+    <string name="label_pin">PIN (6 Ziffern)</string>
+    <string name="join_confirm">Beitreten</string>
+    <string name="share_title">„%1$s“ teilen</string>
+    <string name="share_hint">Gültig für 10 Minuten, einmal verwendbar. Gib den PIN in der App der zweiten Person ein.</string>
+    <string name="alexa_title">Alexa verbinden</string>
+    <string name="alexa_instructions">Sage: „Alexa, öffne Vorratsplaner“ und danach „PIN“ mit diesen Ziffern.</string>
+    <string name="alexa_replace">Alexa fügt danach Produkte zu „%1$s“ hinzu. Eine bisherige Alexa-Liste wird dadurch ersetzt.</string>
+    <string name="alexa_confirm">Ist erledigt</string>
+    <string name="leave_title_shared">Liste verlassen?</string>
+    <string name="leave_title_local">Liste löschen?</string>
+    <string name="leave_text_shared">Die Artikel auf diesem Gerät werden entfernt. Die Liste bleibt für andere erhalten, und du kannst ihr später mit einem PIN wieder beitreten.</string>
+    <string name="leave_text_local">Die Liste und ihre Artikel werden von diesem Gerät gelöscht.</string>
+    <string name="leave_confirm_shared">Verlassen</string>
+    <string name="leave_confirm_local">Löschen</string>
+    <string name="about_title">Über die App</string>
+    <string name="about_version">Enk Vorratsplaner, Version %1$s</string>
+    <string name="about_license">Lizenz: GPL-3.0</string>
+    <string name="about_source">Quellcode: github.com/enk111/vorratsplaner</string>
+    <string name="edit_item_title">Artikel bearbeiten</string>
+    <string name="label_quantity">Menge</string>
+    <string name="label_product">Produkt</string>
+
+    <!-- Fehler -->
+    <string name="error_pin_digits">Bitte 6 Ziffern eingeben</string>
+    <string name="error_pin_invalid">PIN ungültig oder abgelaufen</string>
+    <string name="error_network">Keine Verbindung zum Server</string>
+
+    <!-- Standardnamen für Listen -->
+    <string name="default_list_name">Einkaufsliste</string>
+    <string name="legacy_list_name">Meine Liste</string>
+    <string name="joined_list_name">Gemeinsame Liste</string>
+
+    <!-- Hilfe -->
+    <string name="help_title">Hilfe</string>
+    <string name="help_new_title">Neue Liste anlegen</string>
+    <string name="help_new_1">Öffne das Menü (☰) und tippe auf „Neue Liste“. Gib einen Namen ein und wähle optional eine Farbe, zum Beispiel „Drogerie“.</string>
+    <string name="help_new_2">Die neue Liste ist zunächst nur auf diesem Gerät gespeichert und funktioniert auch ohne Internet.</string>
+    <string name="help_share_title">Liste teilen und verbinden</string>
+    <string name="help_share_1">1. Öffne die Liste und tippe oben auf „Teilen“ (bei einer Liste, die nur lokal ist, heißt der Knopf „Verbinden“). Die App zeigt einen sechsstelligen PIN. Er ist 10 Minuten gültig und nur einmal verwendbar.</string>
+    <string name="help_share_2">2. Die zweite Person öffnet in ihrer App das Menü (☰), tippt auf „Mit PIN beitreten“ und gibt den PIN ein.</string>
+    <string name="help_share_3">Danach teilt ihr dieselbe Liste samt Name und Farbe. Änderungen erscheinen nach wenigen Sekunden auf beiden Geräten. Ohne Internet wird später automatisch abgeglichen.</string>
+    <string name="help_name_title">Name und Farbe ändern</string>
+    <string name="help_name_1">Tippe in der Liste auf ⋮ und dann auf „Name und Farbe …“. Bei geteilten Listen sehen beide die Änderung.</string>
+    <string name="help_leave_title">Liste verlassen</string>
+    <string name="help_leave_1">Tippe in der Liste auf ⋮ und dann auf „Liste verlassen“. Die Artikel werden von diesem Gerät entfernt, die Liste bleibt für andere erhalten. Mit einem neuen PIN kannst du ihr wieder beitreten.</string>
+    <string name="help_alexa_title">Alexa verbinden</string>
+    <string name="help_alexa_1">1. Aktiviere in der Alexa-App den Skill „Vorratsplaner“.</string>
+    <string name="help_alexa_2">2. Öffne in dieser App die gewünschte Liste, tippe auf ⋮ und dann auf „Alexa verbinden …“. Es erscheint ein PIN.</string>
+    <string name="help_alexa_3">3. Sage: „Alexa, öffne Vorratsplaner“ und danach „PIN“ mit den sechs Ziffern.</string>
+    <string name="help_alexa_4">4. Ab dann genügt: „Alexa, sage Vorratsplaner Milch hinzufügen“. Alexa fragt „Was noch?“, bis du „nichts“ sagst.</string>
+    <string name="help_alexa_5">Alexa gehört immer zu einer Liste. Um sie zu wechseln, verbindest du eine andere Liste auf demselben Weg.</string>
+</resources>

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,7 +46,7 @@ fun HelpScreen(onBack: () -> Unit) {
                 Text("←", color = MaterialTheme.colorScheme.onPrimary, fontSize = 22.sp)
             }
             Text(
-                "Hilfe",
+                stringResource(R.string.help_title),
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
@@ -58,40 +59,36 @@ fun HelpScreen(onBack: () -> Unit) {
                 .padding(12.dp)
         ) {
             HelpCard(
-                "Neue Liste anlegen",
+                stringResource(R.string.help_new_title),
                 listOf(
-                    "Öffne das Menü (☰) und tippe auf „Neue Liste“. Gib einen Namen ein und wähle optional eine Farbe, zum Beispiel „Drogerie“.",
-                    "Die neue Liste ist zunächst nur auf diesem Gerät gespeichert und funktioniert auch ohne Internet."
+                    stringResource(R.string.help_new_1),
+                    stringResource(R.string.help_new_2)
                 )
             )
             HelpCard(
-                "Liste teilen und verbinden",
+                stringResource(R.string.help_share_title),
                 listOf(
-                    "1. Öffne die Liste und tippe oben auf „Teilen“ (bei einer Liste, die nur lokal ist, heißt der Knopf „Verbinden“). Die App zeigt einen sechsstelligen PIN. Er ist 10 Minuten gültig und nur einmal verwendbar.",
-                    "2. Die zweite Person öffnet in ihrer App das Menü (☰), tippt auf „Mit PIN beitreten“ und gibt den PIN ein.",
-                    "Danach teilt ihr dieselbe Liste samt Name und Farbe. Änderungen erscheinen nach wenigen Sekunden auf beiden Geräten. Ohne Internet wird später automatisch abgeglichen."
+                    stringResource(R.string.help_share_1),
+                    stringResource(R.string.help_share_2),
+                    stringResource(R.string.help_share_3)
                 )
             )
             HelpCard(
-                "Name und Farbe ändern",
-                listOf(
-                    "Tippe in der Liste auf ⋮ und dann auf „Name und Farbe …“. Bei geteilten Listen sehen beide die Änderung."
-                )
+                stringResource(R.string.help_name_title),
+                listOf(stringResource(R.string.help_name_1))
             )
             HelpCard(
-                "Liste verlassen",
-                listOf(
-                    "Tippe in der Liste auf ⋮ und dann auf „Liste verlassen“. Die Artikel werden von diesem Gerät entfernt, die Liste bleibt für andere erhalten. Mit einem neuen PIN kannst du ihr wieder beitreten."
-                )
+                stringResource(R.string.help_leave_title),
+                listOf(stringResource(R.string.help_leave_1))
             )
             HelpCard(
-                "Alexa verbinden",
+                stringResource(R.string.help_alexa_title),
                 listOf(
-                    "1. Aktiviere in der Alexa-App den Skill „Vorratsplaner“.",
-                    "2. Öffne in dieser App die gewünschte Liste, tippe auf ⋮ und dann auf „Alexa verbinden …“. Es erscheint ein PIN.",
-                    "3. Sage: „Alexa, öffne Vorratsplaner“ und danach „PIN“ mit den sechs Ziffern.",
-                    "4. Ab dann genügt: „Alexa, sage Vorratsplaner Milch hinzufügen“. Alexa fragt „Was noch?“, bis du „nichts“ sagst.",
-                    "Alexa gehört immer zu einer Liste. Um sie zu wechseln, verbindest du eine andere Liste auf demselben Weg."
+                    stringResource(R.string.help_alexa_1),
+                    stringResource(R.string.help_alexa_2),
+                    stringResource(R.string.help_alexa_3),
+                    stringResource(R.string.help_alexa_4),
+                    stringResource(R.string.help_alexa_5)
                 )
             )
         }

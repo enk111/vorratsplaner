@@ -4,10 +4,12 @@ import android.content.Context
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
+import com.example.enkkaufsliste.R
 
 class SyncRepository(context: Context) {
     private val dao = AppDatabase.get(context).itemDao()
     private val settings = Settings(context)
+    private val appContext = context.applicationContext
     private val mutex = Mutex()
 
     var currentListId: String?
@@ -31,7 +33,7 @@ class SyncRepository(context: Context) {
                 dao.upsertList(
                     ShoppingList(
                         remoteId = old,
-                        name = "Meine Liste",
+                        name = appContext.getString(R.string.legacy_list_name),
                         color = 0,
                         updatedAt = 0L,
                         metaDirty = false
@@ -45,7 +47,7 @@ class SyncRepository(context: Context) {
     /** Stellt sicher, dass es eine Liste gibt und eine davon ausgewählt ist. */
     suspend fun ensureList() {
         if (dao.getLists().isEmpty()) {
-            dao.upsertList(ShoppingList(name = "Einkaufsliste"))
+            dao.upsertList(ShoppingList(name = appContext.getString(R.string.default_list_name)))
         }
         val lists = dao.getLists()
         val cur = settings.currentListId
@@ -145,7 +147,7 @@ class SyncRepository(context: Context) {
         val id = existing?.id ?: run {
             val l = ShoppingList(
                 remoteId = remote,
-                name = "Gemeinsame Liste",
+                name = appContext.getString(R.string.joined_list_name),
                 color = 0,
                 updatedAt = 0L,
                 metaDirty = false

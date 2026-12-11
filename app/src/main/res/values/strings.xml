@@ -1,3 +1,90 @@
 <resources>
     <string name="app_name">Enk Vorratsplaner</string>
+
+    <!-- Drawer and header -->
+    <string name="my_lists">My lists</string>
+    <string name="alexa_badge">Alexa</string>
+    <string name="menu_new_list">+  New list</string>
+    <string name="menu_join">⇄  Join with PIN</string>
+    <string name="menu_help">\?  Help</string>
+    <string name="menu_about">i  About the app</string>
+    <string name="status_local">Local only</string>
+    <string name="status_synced">Synced</string>
+    <string name="status_offline">Offline</string>
+    <string name="btn_share">Share</string>
+    <string name="btn_connect">Connect</string>
+    <string name="menu_edit_list">Name and color …</string>
+    <string name="menu_alexa">Connect Alexa …</string>
+    <string name="menu_leave">Leave list</string>
+    <string name="menu_delete">Delete list</string>
+
+    <!-- List screen -->
+    <string name="hint_qty">Qty</string>
+    <string name="hint_product">Item</string>
+    <string name="empty_list">The list is empty. Enter your first item above.</string>
+    <string name="done_header">Done</string>
+    <string name="clear_checked">Remove checked (%1$d)</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_new_list">New list</string>
+    <string name="dialog_edit_list">Name and color</string>
+    <string name="label_name">Name</string>
+    <string name="label_color">Color</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="close">Close</string>
+    <string name="join_title">Join with PIN</string>
+    <string name="join_hint">Enter the PIN that the other person sees under “Share”.</string>
+    <string name="label_pin">PIN (6 digits)</string>
+    <string name="join_confirm">Join</string>
+    <string name="share_title">Share “%1$s”</string>
+    <string name="share_hint">Valid for 10 minutes, can be used once. Enter the PIN in the other person\'s app.</string>
+    <string name="alexa_title">Connect Alexa</string>
+    <string name="alexa_instructions">Say (in German): “Alexa, öffne Vorratsplaner” and then “PIN” followed by these digits. The skill currently understands German only.</string>
+    <string name="alexa_replace">Alexa will then add items to “%1$s”. A previously connected Alexa list will be replaced.</string>
+    <string name="alexa_confirm">All set</string>
+    <string name="leave_title_shared">Leave list?</string>
+    <string name="leave_title_local">Delete list?</string>
+    <string name="leave_text_shared">The items on this device will be removed. The list stays available for others, and you can join it again later with a PIN.</string>
+    <string name="leave_text_local">The list and its items will be deleted from this device.</string>
+    <string name="leave_confirm_shared">Leave</string>
+    <string name="leave_confirm_local">Delete</string>
+    <string name="about_title">About the app</string>
+    <string name="about_version">Enk Vorratsplaner, version %1$s</string>
+    <string name="about_license">License: GPL-3.0</string>
+    <string name="about_source">Source code: github.com/enk111/vorratsplaner</string>
+    <string name="edit_item_title">Edit item</string>
+    <string name="label_quantity">Quantity</string>
+    <string name="label_product">Item</string>
+
+    <!-- Errors -->
+    <string name="error_pin_digits">Please enter 6 digits</string>
+    <string name="error_pin_invalid">PIN invalid or expired</string>
+    <string name="error_network">No connection to the server</string>
+
+    <!-- Default list names -->
+    <string name="default_list_name">Shopping list</string>
+    <string name="legacy_list_name">My list</string>
+    <string name="joined_list_name">Shared list</string>
+
+    <!-- Help -->
+    <string name="help_title">Help</string>
+    <string name="help_new_title">Create a new list</string>
+    <string name="help_new_1">Open the menu (☰) and tap “New list”. Enter a name and optionally choose a color, for example “Drugstore”.</string>
+    <string name="help_new_2">The new list is stored on this device only at first and also works without internet.</string>
+    <string name="help_share_title">Share and connect a list</string>
+    <string name="help_share_1">1. Open the list and tap “Share” at the top (for a list that is local only, the button says “Connect”). The app shows a six-digit PIN. It is valid for 10 minutes and can be used once.</string>
+    <string name="help_share_2">2. The other person opens the menu (☰) in their app, taps “Join with PIN” and enters the PIN.</string>
+    <string name="help_share_3">After that you share the same list including its name and color. Changes appear on both devices within a few seconds. Without internet, syncing happens automatically later.</string>
+    <string name="help_name_title">Change name and color</string>
+    <string name="help_name_1">Tap ⋮ in the list and then “Name and color …”. On shared lists both of you see the change.</string>
+    <string name="help_leave_title">Leave a list</string>
+    <string name="help_leave_1">Tap ⋮ in the list and then “Leave list”. The items are removed from this device, the list stays available for others. With a new PIN you can join it again.</string>
+    <string name="help_alexa_title">Connect Alexa</string>
+    <string name="help_alexa_1">1. Enable the skill “Vorratsplaner” in the Alexa app. It currently understands German only.</string>
+    <string name="help_alexa_2">2. In this app, open the list you want, tap ⋮ and then “Connect Alexa …”. A PIN appears.</string>
+    <string name="help_alexa_3">3. Say: “Alexa, öffne Vorratsplaner” and then “PIN” with the six digits.</string>
+    <string name="help_alexa_4">4. From then on it is enough to say: “Alexa, sage Vorratsplaner Milch hinzufügen”. Alexa asks “Was noch?” until you say “nichts”.</string>
+    <string name="help_alexa_5">Alexa is always tied to one list. To change it, connect a different list the same way.</string>
 </resources>

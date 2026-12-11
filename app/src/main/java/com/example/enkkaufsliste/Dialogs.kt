@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -55,11 +56,14 @@ fun ListDialog(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.label_name)) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(16.dp))
-                Text("Farbe", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(R.string.label_color),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Spacer(Modifier.height(8.dp))
                 PaletteColors.indices.chunked(4).forEach { rowIdx ->
                     Row(
@@ -94,10 +98,12 @@ fun ListDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(name, color) }, enabled = name.isNotBlank()) {
-                Text("Speichern")
+                Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
     )
 }
 
@@ -106,16 +112,16 @@ fun JoinDialog(error: String?, onJoin: (String) -> Unit, onDismiss: () -> Unit) 
     var pin by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Mit PIN beitreten") },
+        title = { Text(stringResource(R.string.join_title)) },
         text = {
             Column {
-                Text("Gib den PIN ein, den die andere Person unter „Teilen“ sieht.")
+                Text(stringResource(R.string.join_hint))
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { v -> pin = v.filter { c -> c.isDigit() }.take(6) },
                     singleLine = true,
-                    label = { Text("PIN (6 Ziffern)") },
+                    label = { Text(stringResource(R.string.label_pin)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -126,9 +132,13 @@ fun JoinDialog(error: String?, onJoin: (String) -> Unit, onDismiss: () -> Unit) 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onJoin(pin) }, enabled = pin.length == 6) { Text("Beitreten") }
+            TextButton(onClick = { onJoin(pin) }, enabled = pin.length == 6) {
+                Text(stringResource(R.string.join_confirm))
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
     )
 }
 
@@ -136,7 +146,7 @@ fun JoinDialog(error: String?, onJoin: (String) -> Unit, onDismiss: () -> Unit) 
 fun PinDialog(listName: String, pin: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("„$listName“ teilen") },
+        title = { Text(stringResource(R.string.share_title, listName)) },
         text = {
             Column {
                 Text(
@@ -148,10 +158,12 @@ fun PinDialog(listName: String, pin: String, onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("Gültig für 10 Minuten, einmal verwendbar. Gib den PIN in der App der zweiten Person ein.")
+                Text(stringResource(R.string.share_hint))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Fertig") } }
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) }
+        }
     )
 }
 
@@ -159,7 +171,7 @@ fun PinDialog(listName: String, pin: String, onDismiss: () -> Unit) {
 fun AlexaDialog(listName: String, pin: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Alexa verbinden") },
+        title = { Text(stringResource(R.string.alexa_title)) },
         text = {
             Column {
                 Text(
@@ -171,13 +183,17 @@ fun AlexaDialog(listName: String, pin: String, onConfirm: () -> Unit, onDismiss:
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("Sage: „Alexa, öffne Vorratsplaner“ und danach „PIN“ mit diesen Ziffern.")
+                Text(stringResource(R.string.alexa_instructions))
                 Spacer(Modifier.height(8.dp))
-                Text("Alexa fügt danach Produkte zu „$listName“ hinzu. Eine bisherige Alexa-Liste wird dadurch ersetzt.")
+                Text(stringResource(R.string.alexa_replace, listName))
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Ist erledigt") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.alexa_confirm)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
     )
 }
 
@@ -185,22 +201,33 @@ fun AlexaDialog(listName: String, pin: String, onConfirm: () -> Unit, onDismiss:
 fun LeaveDialog(shared: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (shared) "Liste verlassen?" else "Liste löschen?") },
+        title = {
+            Text(
+                stringResource(
+                    if (shared) R.string.leave_title_shared else R.string.leave_title_local
+                )
+            )
+        },
         text = {
             Text(
-                if (shared) {
-                    "Die Artikel auf diesem Gerät werden entfernt. Die Liste bleibt für andere erhalten, und du kannst ihr später mit einem PIN wieder beitreten."
-                } else {
-                    "Die Liste und ihre Artikel werden von diesem Gerät gelöscht."
-                }
+                stringResource(
+                    if (shared) R.string.leave_text_shared else R.string.leave_text_local
+                )
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(if (shared) "Verlassen" else "Löschen", color = MaterialTheme.colorScheme.error)
+                Text(
+                    stringResource(
+                        if (shared) R.string.leave_confirm_shared else R.string.leave_confirm_local
+                    ),
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
     )
 }
 
@@ -216,16 +243,18 @@ fun AboutDialog(onDismiss: () -> Unit) {
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Über die App") },
+        title = { Text(stringResource(R.string.about_title)) },
         text = {
             Column {
-                Text("Enk Vorratsplaner, Version $version")
+                Text(stringResource(R.string.about_version, version))
                 Spacer(Modifier.height(8.dp))
-                Text("Lizenz: GPL-3.0")
-                Text("Quellcode: github.com/enk111/vorratsplaner")
+                Text(stringResource(R.string.about_license))
+                Text(stringResource(R.string.about_source))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Schließen") } }
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        }
     )
 }
 
@@ -240,14 +269,14 @@ fun EditDialog(
     var quantity by remember { mutableStateOf(initialQuantity) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Artikel bearbeiten") },
+        title = { Text(stringResource(R.string.edit_item_title)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = quantity,
                     onValueChange = { quantity = it },
                     singleLine = true,
-                    label = { Text("Menge") },
+                    label = { Text(stringResource(R.string.label_quantity)) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
@@ -255,16 +284,18 @@ fun EditDialog(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    label = { Text("Produkt") },
+                    label = { Text(stringResource(R.string.label_product)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onSave(name, quantity) }, enabled = name.isNotBlank()) {
-                Text("Speichern")
+                Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } }
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
     )
 }
